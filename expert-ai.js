@@ -251,6 +251,9 @@
       }
     }, true);
 
+    Array.prototype.slice.call(chatEl.querySelectorAll('.msg.bot')).forEach(function (m) {
+      if ((m.textContent || '').indexOf('أنا مساعدك على الجهاز') > -1) m.remove();
+    });
     addMsg('أنا خبير موبايلك 👑 اسألني أي حاجة: مشكلة في جهازك، بطارية، سخونة، نت، تطبيقات، أو أي سؤال عام. '
       + 'لما النت متاح بجاوبك من موديل مجاني من غير أي حساب أو مفتاح، ولو النت قطع برد من قاعدة الحلول اللي جوه الصفحة.',
       'bot', 'موديل مجاني · Pollinations');
