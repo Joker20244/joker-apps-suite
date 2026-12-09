@@ -18,12 +18,21 @@ body{background:radial-gradient(700px 320px at 85% 0%, rgba(248,113,113,.15), tr
 .cause{background:var(--surface2);border-radius:14px;padding:.7rem .9rem;margin:.45rem 0}
 .cause b{color:var(--accent2)}
 .note-card{background:linear-gradient(135deg, rgba(251,146,60,.14), transparent);border:1px solid rgba(251,146,60,.3);border-radius:14px;padding:.7rem .9rem;font-size:.85rem}
-#battBox b{font-family:'Space Grotesk'}
-
 .thermo .dot{display:inline-block;width:1.4rem;height:1.4rem;border-radius:50%;margin-bottom:.15rem}
-
+.big{font-size:2.6rem;font-weight:700;font-family:var(--font-head);line-height:1.1}
+.stat{display:flex;justify-content:space-between;gap:.6rem;padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.9rem}
+.stat:last-child{border:none}
+.stat .k{color:var(--muted)}
+.stat .v{font-weight:700}
+.rec{background:var(--surface2);border-radius:14px;padding:.7rem .9rem;margin:.45rem 0;font-size:.88rem;line-height:1.6}
+.rec b{color:var(--accent2)}
+.pill{display:inline-block;border-radius:999px;padding:.1rem .6rem;font-size:.75rem;background:var(--surface2);color:var(--muted)}
+.pill.on{background:rgba(52,211,153,.18);color:#34D399}
+.bars{display:flex;align-items:flex-end;gap:.35rem;height:90px;margin-top:.5rem}
+.bars .b{flex:1;background:linear-gradient(180deg,var(--accent2),var(--accent));border-radius:6px 6px 0 0;min-height:3px}
+.bars .d{flex:1;text-align:center;font-size:.62rem;color:var(--muted);margin-top:.2rem}
+.bars-wrap{display:flex;gap:.35rem}
 </style>
-
 <link rel="icon" href="crown.svg" type="image/svg+xml">
 <meta name="theme-color" content="#1F0D0D">
 </head>
@@ -31,15 +40,41 @@ body{background:radial-gradient(700px 320px at 85% 0%, rgba(248,113,113,.15), tr
 <div class="jk-wrap">
   <header class="jk-header" id="jk-header"></header>
 
-  <div class="note-card">بصراحة: مفيش متصفح بيقدر يقرا <b>حرارة</b> الموبايل، دي مش متاحة للمتصفحات خالص. لكن <b>مستوى البطارية وحالة الشحن</b> بعض المتصفحات بتعرضهم (هتلاقيهم تحت لو متاحين عندك). الباقي هنا إرشادات وفهم للسخونية + تسجيل يدوي لملاحظاتك عشان تلاحظ النمط.</div>
+  <div class="note-card">المتصفح مش بيقدر يقرا <b>حرارة</b> الموبايل ولا <b>صحة البطارية</b> ولا عدد الدورات، دي حاجات مقفولة على المتصفح. اللي بيقدر يقراه فعلًا: <b>نسبة الشحن وحالة الشحن</b>. عشان كده الصفحة دي بتسجلهم لك تلقائيًا على مدار اليوم وتحسب منها عمر بطاريتك بالاستخدام، والنسخة اللي على الأندرويد هي اللي بتقرا الحرارة الحقيقية.</div>
 
-  <section class="jk-card" id="battBox" style="display:none">
-    <h2 style="font-size:1.05rem">اللي المتصفح يقدر يشوفه من البطارية</h2>
-    <div id="batt" class="muted">…</div>
+  <section class="jk-card">
+    <h2 style="font-size:1.05rem">بطاريتك دلوقتي</h2>
+    <div id="live" class="muted">بنجهّز القراءة…</div>
   </section>
 
   <section class="jk-card">
-    <h2 style="font-size:1.05rem">سجّل حالة موبايلك دلوقتي</h2>
+    <h2 style="font-size:1.05rem">التسجيل التلقائي</h2>
+    <div class="jk-row between" style="margin-bottom:.4rem">
+      <span id="recState" class="pill">…</span>
+      <button class="jk-btn ghost" id="toggleRec" style="padding:.4rem .9rem;font-size:.85rem">إيقاف</button>
+    </div>
+    <div class="muted" id="recInfo" style="font-size:.82rem">…</div>
+    <div class="jk-row" style="margin-top:.6rem;gap:.5rem">
+      <button class="jk-btn" id="nowBtn" style="flex:1">سجّل دلوقتي</button>
+      <button class="jk-btn ghost" id="expBtn" style="flex:0 0 auto">⬇ CSV</button>
+      <button class="jk-btn ghost" id="clrBtn" style="flex:0 0 auto">🗑</button>
+    </div>
+  </section>
+
+  <section class="jk-card">
+    <h2 style="font-size:1.05rem">اللي اتسجل عن بطاريتك</h2>
+    <div id="stats" class="muted">لسه مفيش بيانات كفاية.</div>
+    <div id="chart"></div>
+  </section>
+
+  <section class="jk-card">
+    <h2 style="font-size:1.05rem">محتاج تحسّن إيه</h2>
+    <div id="recs" class="muted">…</div>
+  </section>
+
+  <section class="jk-card">
+    <h2 style="font-size:1.05rem">سجّل إحساسك بالسخونية</h2>
+    <div class="muted" style="font-size:.82rem;margin-bottom:.5rem">المتصفح مش بيقرا الحرارة، فسجّل إنت إحساسك — مع سجل الشحن بنطلع نمط واضح.</div>
     <div class="thermo" id="thermo">
       <button data-l="عادي"><span class="dot" style="background:#38BDF8"></span><div style="font-size:.75rem">عادي</div></button>
       <button data-l="دافي"><span class="dot" style="background:#FDE047"></span><div style="font-size:.75rem">دافي</div></button>
@@ -66,9 +101,12 @@ body{background:radial-gradient(700px 320px at 85% 0%, rgba(248,113,113,.15), tr
 </div>
 <script src="joker-core.js?v=quality1"></script>
 <script>
-JK.chrome({title:'حرارة موبايلك', tagline:'افهم السخونية وقلّلها'});
-const S = JK.store('heat:log');
-let level = null;
+JK.chrome({title:'حرارة موبايلك', tagline:'تسجيل تلقائي لعمر البطارية والحرارة'});
+
+const S = JK.store('heat:samples');
+const N = JK.store('heat:notes');
+const MAX = 3000;
+let bat = null, recOn = localStorage.getItem('heat:rec') !== 'off', lastSample = 0;
 
 const CAUSES = [
   ['الشحن السريع', 'طبيعي يسخن وهو بيشحن، خصوصًا الشحن السريع. السخونة تقل أول ما الشحن يقلّل سرعته.'],
@@ -91,58 +129,195 @@ const TIPS = [
 document.getElementById('causes').innerHTML = CAUSES.map(c => '<div class="cause"><b>' + c[0] + ':</b> ' + c[1] + '</div>').join('');
 document.getElementById('tips').innerHTML = TIPS.map((t,i) => '<div class="cause"><b>' + (i+1) + '.</b> ' + t + '</div>').join('');
 
-if (navigator.getBattery) navigator.getBattery().then(b => {
-  document.getElementById('battBox').style.display = '';
+function samples(){
+  return S.all().filter(x => typeof x.t === 'number' && typeof x.l === 'number').sort((a,b) => a.t - b.t);
+}
+function cap(){
+  const all = samples();
+  if (all.length > MAX) S.replaceAll(all.slice(all.length - MAX));
+}
+
+function addSample(force){
+  if (!bat) return;
+  const now = Date.now();
+  if (!force && now - lastSample < 60000) return;
+  lastSample = now;
+  try { S.add({t: now, l: Math.round(bat.level * 100), ch: !!bat.charging}); } catch(e){ return; }
+  cap(); renderAll();
+}
+
+async function initBattery(){
+  if (!navigator.getBattery){ document.getElementById('live').textContent = 'المتصفح ده مش بيسمح بقراءة البطارية. جرّب Chrome.'; return; }
+  try { bat = await navigator.getBattery(); } catch(e){ document.getElementById('live').textContent = 'المتصفح رفض قراءة البطارية.'; return; }
   const upd = () => {
-    document.getElementById('batt').innerHTML =
-      'مستوى البطارية: <b>' + Math.round(b.level * 100) + '%</b> · ' +
-      (b.charging ? 'بيشحن ⚡' : 'مش على الشاحن') +
-      '<div class="muted" style="font-size:.75rem">البيانات دي حقيقية من المتصفح. الحرارة نفسها مش متاحة.</div>';
+    const pct = Math.round(bat.level * 100);
+    document.getElementById('live').innerHTML =
+      '<div class="big">' + pct + '%</div>' +
+      '<div style="margin-top:.3rem">' + (bat.charging ? 'على الشاحن ⚡' : 'مش على الشاحن') +
+      (isFinite(bat.dischargingTime) && bat.dischargingTime > 0 && !bat.charging ? ' · باقي تقريبًا ' + fmtDur(bat.dischargingTime) : '') +
+      (isFinite(bat.chargingTime) && bat.chargingTime > 0 && bat.charging ? ' · هيخلص شحن بعد ' + fmtDur(bat.chargingTime) : '') +
+      '</div><div class="muted" style="font-size:.75rem;margin-top:.3rem">القراءة دي حقيقية من المتصفح. الحرارة نفسها مش متاحة للمتصفح.</div>';
   };
-  upd(); b.addEventListener('levelchange', upd); b.addEventListener('chargingchange', upd);
-}).catch(()=>{});
+  upd();
+  bat.addEventListener('levelchange', () => { upd(); addSample(false); });
+  bat.addEventListener('chargingchange', () => { upd(); addSample(true); });
+  addSample(true);
+  setInterval(() => { if (recOn && document.visibilityState === 'visible') addSample(false); }, 60000);
+}
 
-document.getElementById('thermo').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  level = b.dataset.l;
-  document.querySelectorAll('#thermo button').forEach(x => x.classList.toggle('sel', x === b));
-});
+function fmtDur(sec){
+  const m = Math.round(sec / 60);
+  if (m < 60) return m + ' دقيقة';
+  return Math.floor(m / 60) + ' ساعة ' + (m % 60) + ' دقيقة';
+}
 
-document.getElementById('logBtn').addEventListener('click', () => {
-  if (!level){ JK.toast('اختار حالة الموبايل الأول'); return; }
-  try { S.add({level, sit: document.getElementById('sit').value.trim(), at: new Date().toISOString()}); } catch(err){ return; }
-  document.getElementById('sit').value = ''; level = null;
-  document.querySelectorAll('#thermo button').forEach(x => x.classList.remove('sel'));
-  JK.toast('اتسجلت الملاحظة ✔'); render();
-});
-
-document.getElementById('log').addEventListener('click', async e => {
-  const del = e.target.closest('[data-del]');
-  if (del){ try { S.remove(del.dataset.del); } catch(err){ return; } render(); return; }
-  if (e.target.closest('#clearLog') && await JK.confirmDialog('تمسح كل الملاحظات المسجلة؟')){ try { S.replaceAll([]); } catch(err){} render(); return; }
-  if (e.target.closest('#expLog')){
-    const rows = [['الحالة','التاريخ','الموقف']].concat(S.all().map(x => [x.level, x.at, x.sit || '']));
-    JK.download('heat-log.csv', '\ufeff' + JK.toCSV(rows), 'text/csv');
+function analyze(){
+  const a = samples();
+  const out = {n: a.length, cycles: 0, chargeRate: 0, drainRate: 0, chargerMs: 0, days: 0,
+    maxDrop: 0, sessions: 0, lowHits: 0, fullHits: 0, span: 0, days_data: []};
+  if (a.length < 2) return out;
+  let chargeDelta = 0, drainDelta = 0, chargeMs = 0, drainMs = 0, prev = null, sessions = 0;
+  const byDay = {};
+  for (const s of a){
+    const d = new Date(s.t); const key = d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+    if (!byDay[key]) byDay[key] = {drain: 0, charge: 0, last: s.l, first: s.l};
+    if (prev && s.t > prev.t && s.t - prev.t < 10 * 60000){
+      const dt = s.t - prev.t;
+      if (prev.ch) out.chargerMs += dt;
+      if (prev.ch && s.l > prev.l){ chargeDelta += s.l - prev.l; chargeMs += dt; byDay[key].charge += s.l - prev.l; }
+      if (!prev.ch && s.l < prev.l){ drainDelta += prev.l - s.l; drainMs += dt; byDay[key].drain += prev.l - s.l; }
+      if (!prev.ch && !s.ch && sessions === 0) sessions = 1;
+    }
+    if (!s.ch && (!prev || prev.ch)) sessions++;
+    if (s.l <= 15) out.lowHits++;
+    if (s.l >= 100 && s.ch) out.fullHits++;
+    byDay[key].last = s.l;
+    prev = s;
   }
-});
+  out.sessions = sessions;
+  out.cycles = chargeDelta / 100;
+  out.chargeRate = chargeMs > 0 ? chargeDelta / (chargeMs / 3600000) : 0;
+  out.drainRate = drainMs > 0 ? drainDelta / (drainMs / 3600000) : 0;
+  out.span = a[a.length-1].t - a[0].t;
+  out.days = Object.keys(byDay).length;
+  out.days_data = Object.keys(byDay).sort().slice(-7).map(k => ({k, drain: byDay[k].drain, charge: byDay[k].charge}));
+  return out;
+}
 
-function render(){
-  const items = S.all();
+function renderStats(){
+  const st = analyze();
+  const el = document.getElementById('stats');
+  if (st.n < 2){
+    el.innerHTML = 'اتسجلت <b>' + st.n + '</b> قراءة. سيب الصفحة مفتوحة (أو افتحها كذا مرة في اليوم) وهي بتسجل لوحدها. محتاج على الأقل نص يوم بيانات عشان الأرقام تبقى معنى.';
+    document.getElementById('chart').innerHTML = '';
+    return;
+  }
+  const rows = [
+    ['عدد القراءات', st.n],
+    ['المدة اللي اتسجلت', st.span > 0 ? fmtDur(st.span/1000) : '—'],
+    ['مرات نزلت تحت 15%', st.lowHits],
+    ['مرات وصلت 100% وهي على الشاحن', st.fullHits],
+    ['مرات فصلت من الشاحن', st.sessions],
+    ['دورات شحن تقديرية', st.cycles.toFixed(2) + ' دورة'],
+    ['متوسط سرعة الشحن', st.chargeRate > 0 ? st.chargeRate.toFixed(1) + '% في الساعة' : 'مش كفاية بيانات'],
+    ['متوسط النزول وانت مش بتشحن', st.drainRate > 0 ? st.drainRate.toFixed(1) + '% في الساعة' : 'مش كفاية بيانات'],
+    ['وقت على الشاحن', st.chargerMs > 0 ? fmtDur(st.chargerMs/1000) : '—']
+  ];
+  el.innerHTML = rows.map(r => '<div class="stat"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join('');
+
+  if (st.days_data.length){
+    const max = Math.max(1, ...st.days_data.map(d => Math.max(d.drain, d.charge)));
+    document.getElementById('chart').innerHTML =
+      '<div class="muted" style="font-size:.78rem;margin-top:.7rem">كل يوم: نسبة الشحن اللي نزلت (البرتقالي)</div>' +
+      '<div class="bars">' + st.days_data.map(d =>
+        '<div class="b" style="height:' + Math.max(4, Math.round(d.drain / max * 88)) + '%" title="' + d.drain + '%"></div>').join('') + '</div>' +
+      '<div class="bars-wrap">' + st.days_data.map(d => '<div class="d">' + d.k.split('-').slice(1).join('/') + '</div>').join('') + '</div>';
+  } else document.getElementById('chart').innerHTML = '';
+}
+
+function renderRecs(){
+  const st = analyze();
+  const el = document.getElementById('recs');
+  const out = [];
+  if (st.n < 20){
+    out.push(['محتاج بيانات أكتر', 'سيب الصفحة مفتوحة وأنت بتستخدم الموبايل، أو افتحها كل شوية. بعد يوم كامل هقدر أقولك بالظبط إيه اللي بياكل بطاريتك.']);
+  } else {
+    if (st.drainRate >= 15) out.push(['البطارية بتنزل بسرعة', 'بتنزل ' + st.drainRate.toFixed(1) + '% في الساعة. افتح الإعدادات ← البطارية ← استهلاك البطارية وشوف أعلى تطبيق، وقيّده في الخلفية. قلّل السطوع، واقفل اللي مش بتستخدمه.']);
+    if (st.chargeRate > 0 && st.chargeRate < 25) out.push(['الشحن بطيء', 'بتشحن ' + st.chargeRate.toFixed(1) + '% بس في الساعة. جرّب شاحن 25 وات أو أعلى وكابل سليم، وشيل الجراب وقت الشحن، ومتستخدمش الموبايل وهو بيشحن.']);
+    if (st.lowHits > Math.max(2, st.n * 0.1)) out.push(['بتنزل تحت 15% كتير', 'ده بيقصّر عمر البطارية. اشحن عند 20-30% واقفل عند 85-90%، وفعّل «حماية الشحن» (85%) من إعدادات البطارية لو موجودة.']);
+    if (st.fullHits > Math.max(2, st.n * 0.15)) out.push(['بتفضل على 100% فترة طويلة', 'السيبان على الشاحن وهو 100% بيسخّن البطارية وبيقلل عمرها. افصل عند 85-90%.']);
+    if (st.chargerMs > 3 * 3600000 && st.cycles < 0.5) out.push(['وقت طويل على الشاحن', 'سجلت ' + fmtDur(st.chargerMs/1000) + ' على الشاحن. الأفضل تشحن على فترات قصيرة بدل ما تسيبه ساعات.']);
+    if (st.sessions > 8) out.push(['شحن متكرر (top-up)', 'فصلت من الشاحن ' + st.sessions + ' مرة. الشحن القصير المتكرر كويس للبطارية، بس خلي بالك من السخونة وقت الشحن السريع.']);
+    if (st.cycles >= 1) out.push(['دورات الشحن', 'من السجل: ' + st.cycles.toFixed(2) + ' دورة كاملة. دورة = تفريغ 100% من الشحن الكلي. البطاريات عادة بتفضل كويسة لحد 500-800 دورة.']);
+    if (!out.length) out.push(['الأرقام كويسة', 'مفيش نمط وحش واضح في اللي اتسجل. كمّل تسجيل أسبوع عشان تشوف الصورة كاملة.']);
+  }
+  el.innerHTML = out.map(r => '<div class="rec"><b>' + r[0] + ':</b> ' + r[1] + '</div>').join('') +
+    '<div class="muted" style="font-size:.75rem;margin-top:.6rem">الحرارة وصحة البطارية الحقيقية مش متاحين للمتصفح. نسخة الأندرويد من التطبيق بتقراها من النظام مباشرة.</div>';
+}
+
+function renderLog(){
+  const items = N.all();
   const el = document.getElementById('log');
   if (!items.length){ el.innerHTML = '<div class="muted" style="margin-top:.5rem">سجّل ملاحظاتك عشان تلاحظ نمط السخونة (وقت معين؟ تطبيق معين؟).</div>'; return; }
   const hotCount = items.filter(x => x.level === 'سخن' || x.level === 'سخن جدًا').length;
-  el.innerHTML = '<div class="jk-row between" style="margin:.5rem 0"><span class="muted">سجلت ' + items.length + ' مرة، منهم ' + hotCount + ' سخنة واضحة.</span>' +
-      '<span><button class="icon-btn" id="expLog" title="تصدير CSV">⬇</button>' +
-      '<button class="icon-btn danger" id="clearLog" title="مسح الكل">🗑</button></span></div>' +
-    items.map(x =>
+  el.innerHTML = '<div class="jk-row between" style="margin:.5rem 0"><span class="muted">سجلت ' + items.length + ' مرة، منهم ' + hotCount + ' سخنة واضحة.</span></div>' +
+    items.slice(0, 12).map(x =>
       '<div class="cause jk-row between"><span><b>' + JK.esc(x.level) + '</b> · ' + JK.fmtDate(x.at) +
       (x.sit ? '<br><span class="muted">' + JK.esc(x.sit) + '</span>' : '') + '</span>' +
-      '<button class="icon-btn danger" data-del="' + x.id + '" title="امسح الملاحظة دي">🗑</button></div>').join('');
+      '<button class="icon-btn danger" data-del="' + x.id + '" title="امسح">🗑</button></div>').join('');
 }
 
-render();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+function renderRecState(){
+  const el = document.getElementById('recState');
+  el.textContent = recOn ? 'التسجيل شغال' : 'التسجيل مقفول';
+  el.className = 'pill' + (recOn ? ' on' : '');
+  document.getElementById('toggleRec').textContent = recOn ? 'إيقاف' : 'تشغيل';
+  const a = samples();
+  document.getElementById('recInfo').textContent = a.length
+    ? 'آخر قراءة: ' + new Date(a[a.length-1].t).toLocaleTimeString('ar-EG') + ' · إجمالي ' + a.length + ' قراءة محفوظة على جهازك.'
+    : 'لسه مفيش قراءات. أول قراءة بتتسجل على طول.';
+}
 
+function renderAll(){ renderRecState(); renderStats(); renderRecs(); }
+
+document.getElementById('toggleRec').addEventListener('click', () => {
+  recOn = !recOn;
+  localStorage.setItem('heat:rec', recOn ? 'on' : 'off');
+  if (recOn) addSample(true);
+  renderAll();
+});
+document.getElementById('nowBtn').addEventListener('click', () => { addSample(true); JK.toast('اتسجلت قراءة ✔'); });
+document.getElementById('clrBtn').addEventListener('click', async () => {
+  if (await JK.confirmDialog('تمسح كل سجل البطارية؟')){ try { S.replaceAll([]); } catch(e){} renderAll(); }
+});
+document.getElementById('expBtn').addEventListener('click', () => {
+  const rows = [['الوقت','النسبة','على الشاحن']].concat(samples().map(x => [new Date(x.t).toISOString(), x.l, x.ch ? 'نعم' : 'لا']));
+  JK.download('joker-battery-log.csv', '\ufeff' + JK.toCSV(rows), 'text/csv');
+});
+
+document.getElementById('thermo').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#thermo button').forEach(x => x.classList.toggle('sel', x === b));
+});
+document.getElementById('logBtn').addEventListener('click', () => {
+  const sel = document.querySelector('#thermo button.sel');
+  if (!sel){ JK.toast('اختار حالة الموبايل الأول'); return; }
+  try { N.add({level: sel.dataset.l, sit: document.getElementById('sit').value.trim(), at: new Date().toISOString()}); } catch(err){ return; }
+  document.getElementById('sit').value = '';
+  document.querySelectorAll('#thermo button').forEach(x => x.classList.remove('sel'));
+  JK.toast('اتسجلت الملاحظة ✔'); renderLog();
+});
+document.getElementById('log').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del){ try { N.remove(del.dataset.del); } catch(err){ return; } renderLog(); }
+});
+
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ addSample(false); renderAll(); } });
+
+initBattery();
+renderAll();
+renderLog();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
