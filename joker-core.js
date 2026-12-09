@@ -175,3 +175,17 @@ window.JK = (() => {
 
   return {esc, uid, today, fmtDate, fmtMoney, store, toast, download, toCSV, wrapLatin, chrome, emptyState, confirmDialog, photoPicker};
 })();
+
+/* Page extras: each page can ship its own module without touching the shared markup. */
+(function () {
+  try {
+    var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    var extras = { 'fix.html': 'fix-scan.js?v=1' };
+    var src = extras[page];
+    if (!src) return;
+    if (document.querySelector('script[src*="' + src.split('?')[0] + '"]')) return;
+    var s = document.createElement('script');
+    s.src = src;
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
